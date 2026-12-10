@@ -60,24 +60,27 @@ const unshift = (t: string) =>
     return n >= 3 && n <= 97 ? String.fromCharCode(n + 29) : ''
   })
 
-// Lowercase vowels per letter: words have plenty, leaked ids (capitals and symbols) almost none. Lowercase share is no help: it rises for any all caps run.
-function vowels(s: string) {
-  const n = s.match(/\p{L}/gu)?.length ?? 0
-  return { n, v: n && (s.match(/[aeiou]/g)?.length ?? 0) / n }
+// How much a run reads like words in any Latin script language: the share of letters that are vowels plus the share of words
+// that have one, so 0 to 2. Normal text scores over 1, so twice its score is out of reach and it is never decoded.
+function wordy(s: string) {
+  const n = s.match(/\p{L}/gu)?.length ?? 0, ws = s.match(/\p{L}{2,}/gu) ?? []
+  return { n, score: (n && (s.match(/[aeiou]/gi)?.length ?? 0) / n) + (ws.length && ws.filter((w) => /[aeiou]/i.test(w)).length / ws.length) }
 }
 
+// Real prose has function words, acronym runs ("DDL DML" would decode to "aai aji") do not; English and Indonesian.
+const COMMON = /\b(the|and|of|to|in|is|for|with|this|that|on|are|by|or|as|from|dan|yang|di|ini|untuk|dengan|dari|pada|adalah)\b/
 // Control, private use and lone surrogate code points and U+FFFD: icon and figure glyphs with no text, shown as boxes. Whitespace controls stay.
-const BOX = /[\0-\x08\x0e-\x1f\x7f-\x9f\p{Co}\p{Cs}�]/gu
+const BOX = /[\0-\x08\x0e-\x1f\x7f-\x9f\p{Co}\p{Cs}\uFFFD]/gu
 // TeX draws an accent as its own glyph over the letter; each spacing accent maps to its combining mark.
-const ACCENT = new Map([...'¨´`^~ˆ˜¸ˇ˘˙˚˝¯˛'].map((c, i) => [c, '̧̨̈́̀̂̃̂̃̌̆̇̊̋̄'[i]]))
+const ACCENT = new Map([...'¨´`^~ˆ˜¸ˇ˘˙˚˝¯˛'].map((c, i) => [c, '\u0308\u0301\u0300\u0302\u0303\u0302\u0303\u0327\u030C\u0306\u0307\u030A\u030B\u0304\u0328'[i]]))
 
 export function cleanGlyphs(gs: Glyph[]): Glyph[] {
   const runs = new Map<number, string>()
   for (const g of gs) runs.set(g.run, (runs.get(g.run) ?? '') + g.text)
   const fix = new Set(
     [...runs].filter(([, t]) => {
-      const o = vowels(t), d = vowels(unshift(t))
-      return d.n >= 4 && d.n * 2 >= o.n && d.v >= 0.3 && d.v > o.v * 2
+      const o = wordy(t), d = wordy(unshift(t))
+      return d.n >= 4 && d.score >= 1.2 && d.score > o.score * 2 && COMMON.test(unshift(t))
     }).map(([r]) => r),
   )
   // Decoding comes before the box filter: a leaked space, digit or comma is a control char (glyph 3 to 31).
@@ -102,7 +105,8 @@ export function cleanGlyphs(gs: Glyph[]): Glyph[] {
       near = d
     }
     if (!base) continue
-    base.text = (base.text + mark).normalize('NFC')
+    // TeX puts accents on a dotless i, so an accented ı is an i.
+    base.text = (base.text.replace('ı', 'i') + mark).normalize('NFC')
     gone.add(a)
   }
   return out.filter((g) => !gone.has(g))
