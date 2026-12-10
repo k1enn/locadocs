@@ -5,9 +5,44 @@
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>🎀</text></svg>" />
     <meta name="theme-color" content="#ffe1ec" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>locadocs</title>
+    <title>locadocs · Private PDF & Office viewer and converter</title>
+    <meta name="description" content="View, edit and convert PDF, Word, Excel, PowerPoint, Markdown, CSV and images right in your browser. Files never leave your device: no upload, no account, works offline." />
+    <meta name="author" content="k1en" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="author" href="https://k1en.me" />
+    <link rel="me" href="https://github.com/k1enn" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="locadocs" />
+    <meta property="og:title" content="locadocs · Private PDF & Office viewer and converter" />
+    <meta property="og:description" content="View and convert documents in your browser. 100% local, no upload, works offline." />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="locadocs · Private PDF & Office viewer and converter" />
+    <meta name="twitter:description" content="View and convert documents in your browser. 100% local, no upload, works offline." />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "locadocs",
+        "description": "View, edit and convert PDF, Word, Excel, PowerPoint, Markdown, CSV and images in the browser. Files never leave your device.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires a modern browser with WebAssembly",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "featureList": ["PDF to Word", "PDF to images", "Merge and split PDF", "Word, Excel, PowerPoint to PDF", "Excel to CSV or JSON", "Markdown to HTML", "Image conversion", "Works offline"],
+        "sameAs": ["https://github.com/k1enn/locadocs"],
+        "author": {
+          "@type": "Person",
+          "name": "k1en",
+          "url": "https://k1en.me",
+          "sameAs": ["https://k1en.me", "https://github.com/k1enn"]
+        }
+      }
+    </script>
   </head>
   <body>
+    <noscript>locadocs needs JavaScript to view and convert documents in your browser.</noscript>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

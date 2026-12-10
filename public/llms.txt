@@ -1,0 +1,16 @@
+# locadocs
+
+> Free browser app to view, edit and convert documents. Everything runs locally with WebAssembly: files never leave the device, there is no upload, no account and no server. Works offline after the first load.
+
+The app is a single page. `#convert` opens the converter grid, `#view` opens the viewer. Users drop or pick local files; there is no public API and no file URL input.
+
+## Features
+
+- [Convert](/#convert): PDF to Word, PDF to PNG, PDF to text, merge PDFs and images, split a PDF; Word, Excel, PowerPoint to exact PDF (LibreOffice); Word to HTML or Markdown; Excel to CSV or JSON; CSV to Excel or JSON; Markdown to HTML; images to PDF, PNG, JPG, WebP or AVIF
+- [View](/#view): PDF (zoom, rotate, reorder, delete pages, highlight, draw, add text, redact, save), Word, Excel, PowerPoint, Markdown, CSV, TSV, JSON, XML, plain text and images
+
+## Project
+
+- [Source code and README](https://github.com/k1enn/locadocs): Svelte 5 and Vite
+- [Author k1en](https://k1en.me): portfolio
+- [Author on GitHub](https://github.com/k1enn)

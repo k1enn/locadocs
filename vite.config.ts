@@ -16,6 +16,8 @@ const cspFor: Connect.NextHandleFunction = (req, res, next) => {
   next()
 }
 const lines = (h: Record<string, string>) => Object.entries(h).map(([k, v]) => `  ${k}: ${v}`).join('\n')
+// Live origin, e.g. https://locadocs.pages.dev. Set SITE_URL in Cloudflare Pages env once deployed; empty skips URL tags and sitemap.
+const site = process.env.SITE_URL?.replace(/\/$/, '') ?? ''
 
 export default defineConfig({
   plugins: [
@@ -51,7 +53,30 @@ export default defineConfig({
         })
       },
     },
+    {
+      name: 'seo',
+      transformIndexHtml: () =>
+        site
+          ? [
+              { tag: 'link', attrs: { rel: 'canonical', href: `${site}/` }, injectTo: 'head' },
+              { tag: 'meta', attrs: { property: 'og:url', content: `${site}/` }, injectTo: 'head' },
+            ]
+          : [],
+      generateBundle() {
+        // A top level 404.html turns off the Cloudflare Pages SPA fallback, so missing files like /.well-known/ard.json 404 instead of serving index.html.
+        this.emitFile({ type: 'asset', fileName: '404.html', source: '<!doctype html><html lang="en"><meta charset="utf-8"><title>Not found · locadocs</title><main><h1>Page not found</h1><p><a href="/">Open locadocs</a></p></main></html>\n' })
+        this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\n${site ? `Sitemap: ${site}/sitemap.xml\n` : ''}` })
+        if (site)
+          this.emitFile({
+            type: 'asset',
+            fileName: 'sitemap.xml',
+            source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${site}/</loc></url></urlset>\n`,
+          })
+      },
+    },
   ],
+  // Routing is hash only; no index.html fallback, same as Pages with 404.html.
+  appType: 'mpa',
   // jSquash finds its .wasm and pthread worker via new URL(..., import.meta.url), which prebundling would break.
   optimizeDeps: { exclude: ['@jsquash/avif'] },
   worker: { format: 'es' },
