@@ -3,6 +3,7 @@
   import type { Job } from './convert'
   import { extsOf, kindOf } from './kind'
   import { bytes, save } from './files'
+  import { confetti } from './confetti'
 
   let { job, dragging }: { job: Job; dragging: boolean } = $props()
 
@@ -24,13 +25,17 @@
     status = bad.length ? `Skipped ${bad.map((f) => f.name).join(', ')}: not ${job.from.join(' or ')}` : ''
   }
 
-  async function run() {
+  async function run(btn: HTMLElement) {
     busy = true
     status = ''
     progress = { frac: 0, label: `Working on ${files.length} file${files.length > 1 ? 's' : ''}…` }
     try {
       const out = await job.run([...files], (frac, label) => (progress = { frac, label }))
       save(out)
+      if (out.length) {
+        const r = btn.getBoundingClientRect()
+        confetti(r.left + r.width / 2, r.top, { n: 80, power: 10, up: 6 })
+      }
       done = out
       status = out.length ? '' : 'Nothing made, the conversion was cancelled.'
     } catch (e) {
@@ -85,7 +90,7 @@
           </li>
         {/each}
       </ul>
-      <button class="btn" disabled={busy} onclick={run}>{verb} {files.length} file{files.length > 1 ? 's' : ''}</button>
+      <button class="btn" disabled={busy} onclick={(e) => run(e.currentTarget)}>{verb} {files.length} file{files.length > 1 ? 's' : ''}</button>
     {/if}
   {/if}
 
@@ -135,8 +140,10 @@
   .pct { font-weight: 700; color: var(--pink-ink); font-variant-numeric: tabular-nums; }
   progress { grid-column: 1 / -1; width: 100%; height: 14px; appearance: none; border: 2px solid var(--pink-200); border-radius: 999px; background: var(--pink-50); overflow: hidden; }
   progress::-webkit-progress-bar { background: var(--pink-50); }
-  progress::-webkit-progress-value { background: var(--pink-400); border-radius: 999px; }
-  progress::-moz-progress-bar { background: var(--pink-400); border-radius: 999px; }
+  progress::-webkit-progress-value { background: var(--candy); background-size: 16px 16px; border-radius: 999px; animation: candy 0.6s linear infinite; }
+  progress::-moz-progress-bar { background: var(--candy); background-size: 16px 16px; border-radius: 999px; animation: candy 0.6s linear infinite; }
+  progress { --candy: linear-gradient(45deg, rgb(255 255 255 / 0.4) 25%, transparent 25% 50%, rgb(255 255 255 / 0.4) 50% 75%, transparent 75%), var(--pink-400); }
+  @keyframes candy { to { background-position: 16px 0; } }
   .status:empty { display: none; }
   .status { padding: 0.2em 0.9em; border-radius: 14px; background: var(--butter); font-size: 0.92rem; }
 </style>

@@ -7,6 +7,7 @@
   import * as recent from './recent'
   import Convert from './Convert.svelte'
   import Job from './Job.svelte'
+  import { confetti } from './confetti'
 
   let hash = $state(location.hash)
   const view = $derived(hash === '#view')
@@ -17,6 +18,7 @@
   let dragging = $state(false)
   let printable = $state(false)
   let recents = $state<recent.Recent[]>([])
+  let away = $state(false)
 
   // IDB fails in some private modes; an empty list just hides the section.
   const refresh = () => recent.list().then((r) => (recents = r), () => (recents = []))
@@ -52,6 +54,9 @@
         else {
           status = ''
           recent.put(f).then(refresh, () => {})
+          // a hidden viewer has a 0 width rect, so only a visible load sprinkles
+          const r = el.getBoundingClientRect()
+          if (r.width) confetti(r.left + r.width / 2, r.top, { n: 24, power: 4, up: 1 })
         }
       })
       .catch((e) => {
@@ -82,10 +87,16 @@
   ondrop={(e) => {
     e.preventDefault()
     dragging = false
+    if (e.dataTransfer?.files.length) confetti(e.clientX, e.clientY)
     // A tool screen takes its own drops.
     if (!job) open(e.dataTransfer?.files[0])
   }}
 />
+<svelte:document onvisibilitychange={() => (away = document.hidden)} />
+
+<div class="fx float" class:away aria-hidden="true">
+  {#each [...'🎀💗✨🎀💗✨🎀💗'] as g, i}<span style:--i={i}>{g}</span>{/each}
+</div>
 
 {#snippet opener(text: string, cls = 'btn')}
   <label class={cls}>{text}<input class="sr" type="file" onchange={(e) => open(e.currentTarget.files?.[0])} /></label>
@@ -179,8 +190,9 @@
   .status { flex: none; padding: 0 0.8em; border-radius: 999px; background: var(--butter); font-size: 0.9rem; }
   .grow { flex: 1; }
   nav { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: var(--pink-50); }
-  nav a { padding: 0.1em 0.9em; border-radius: 999px; color: var(--cocoa-soft); font-weight: 700; text-decoration: none; }
-  nav a:hover { color: var(--pink-ink); }
+  nav a { padding: 0.1em 0.9em; border-radius: 999px; color: var(--cocoa-soft); font-weight: 700; text-decoration: none; transition: transform 0.25s var(--spring); }
+  nav a:hover { color: var(--pink-ink); transform: translateY(-1px); }
+  nav a:active { transform: scale(0.94); }
   nav a[aria-current='page'] { background: var(--pink-400); color: #fff; }
   .ico { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; color: var(--cocoa-soft); transition: background 0.15s, color 0.15s; }
   .ico:hover { background: var(--pink-50); color: var(--pink-ink); }
@@ -226,6 +238,17 @@
   .meta { flex: none; font-size: 0.82rem; color: var(--cocoa-soft); }
   .x { flex: none; width: 2rem; height: 2rem; border-radius: 50%; font-size: 1.2rem; line-height: 1; color: var(--cocoa-soft); }
   header { flex-wrap: wrap; }
+
+  /* z-index -1 paints above the body gingham but under every sheet */
+  .float { z-index: -1; }
+  .float span { position: absolute; top: 0; left: calc(var(--i) * 12% + 3%); font-size: 1.2rem; opacity: 0.4; animation: drift calc(18s + var(--i) * 2.5s) linear calc(var(--i) * -4.3s) infinite; }
+  .float span:nth-child(odd) { font-size: 1.8rem; opacity: 0.3; }
+  .away span { animation-play-state: paused; }
+  @keyframes drift {
+    from { transform: translate(0, 105vh) rotate(-12deg); }
+    50% { transform: translate(28px, 45vh) rotate(12deg); }
+    to { transform: translate(0, -10vh) rotate(-12deg); }
+  }
 
   /* viewer output: markdown, text, tables, docx */
   main :global(:is(h1, h2, h3)) { color: var(--pink-ink); line-height: 1.3; }

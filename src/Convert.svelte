@@ -24,8 +24,8 @@
   </div>
 
   <ul class="grid">
-    {#each jobs.filter((j) => !tag || j.tag === tag) as j (j.id)}
-      <li>
+    {#each jobs.filter((j) => !tag || j.tag === tag) as j, i (j.id)}
+      <li style:--i={i}>
         <a class="card" href="#convert/{j.id}" style:--tint={tint[j.tag]}>
           {@render flow(j)}
           <b>{j.title}</b>
@@ -52,12 +52,17 @@
     font-size: 0.9rem;
     font-weight: 700;
     cursor: pointer;
+    transition: transform 0.25s var(--spring), border-color 0.15s;
   }
-  .chip:hover { border-color: var(--pink-400); }
+  .chip:hover { border-color: var(--pink-400); transform: translateY(-2px); }
+  .chip:active { transform: scale(0.94); }
   .chip[aria-pressed='true'] { background: var(--tint, var(--pink-400)); border-color: var(--pink-400); }
   .chip:first-child[aria-pressed='true'] { color: #fff; }
 
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+  /* capped so the last card starts within 300ms */
+  .grid li { animation: pop 0.35s var(--spring) backwards; animation-delay: calc(min(var(--i), 12) * 25ms); }
+  @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(0.94); } }
   .card {
     display: flex;
     flex-direction: column;
@@ -69,9 +74,10 @@
     background: #fff;
     color: var(--cocoa);
     text-decoration: none;
-    transition: transform 0.12s, box-shadow 0.12s, background 0.12s;
+    transition: transform 0.3s var(--spring), box-shadow 0.15s, background 0.15s;
   }
-  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow); background: var(--pink-50); }
+  .card:hover { transform: translateY(-3px) scale(1.015); box-shadow: var(--shadow); background: var(--pink-50); }
+  .card:active { transform: scale(0.98); }
   .card b { color: var(--pink-ink); }
   .desc { color: var(--cocoa-soft); font-size: 0.88rem; line-height: 1.5; }
   .flow { display: flex; align-items: center; gap: 6px; color: var(--cocoa-soft); font-size: 0.8rem; }
