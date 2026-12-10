@@ -1,0 +1,91 @@
+:root {
+  --cream: #fffaf5;
+  --pink-50: #fff0f5;
+  --pink-100: #ffe1ec;
+  --pink-200: #fbc6d8;
+  --pink-400: #f08fb1;
+  --pink-ink: #b83d70;
+  --cocoa: #5e4450;
+  --cocoa-soft: #8a6f7b;
+  --mint: #d6f1e6;
+  --butter: #fff2c4;
+  --lavender: #ece3fb;
+  --round: 22px;
+  --shadow: 0 6px 20px rgb(240 143 177 / 0.18);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color: var(--cocoa);
+  font: 16px/1.7 'Zen Maru Gothic', ui-rounded, 'Hiragino Maru Gothic ProN', system-ui, sans-serif;
+  /* gingham: 2 crossing translucent stripes, darker where they overlap */
+  background:
+    linear-gradient(90deg, rgb(251 198 216 / 0.22) 50%, transparent 0),
+    linear-gradient(rgb(251 198 216 / 0.22) 50%, transparent 0),
+    var(--cream);
+  background-size: 28px 28px;
+}
+
+#app { display: contents; }
+
+a { color: var(--pink-ink); text-underline-offset: 3px; }
+
+:focus-visible { outline: 3px solid var(--pink-400); outline-offset: 2px; }
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.35em 1.1em;
+  border: 2px solid var(--pink-400);
+  border-radius: 999px;
+  background: var(--pink-100);
+  color: var(--cocoa);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--pink-200);
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.btn:hover { transform: translateY(-1px); box-shadow: 0 4px 0 var(--pink-200); }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--pink-200); }
+.btn:has(:focus-visible) { outline: 3px solid var(--pink-400); outline-offset: 2px; }
+.btn.quiet { background: #fff; border-color: var(--pink-200); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+.sheet {
+  flex: 1;
+  min-height: 0;
+  margin: 14px;
+  background: #fff;
+  border-radius: var(--round);
+  box-shadow: var(--shadow);
+  overflow: auto;
+}
+
+.btn:disabled { opacity: 0.5; cursor: progress; transform: none; }
+
+/* print only the viewer; #app ids outrank the scoped component styles */
+@media print {
+  body { display: block; height: auto; background: none; }
+  #app > header { display: none; }
+  #app > main { height: auto; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: none; overflow: visible; }
+  #app .docx-wrapper { padding: 0; }
+  #app .docx-wrapper > section.docx { margin: 0 auto; box-shadow: none; }
+}
