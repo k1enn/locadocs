@@ -13,7 +13,7 @@
 [![Cloudflare Pages](https://img.shields.io/badge/Cloudflare-Pages-F38020?logo=cloudflarepages&logoColor=white)](https://pages.cloudflare.com)
 [![Last commit](https://img.shields.io/github/last-commit/k1enn/locadocs?color=f08fb1)](https://github.com/k1enn/locadocs/commits)
 
-<img src=".github/screenshots/home.png" alt="locadocs tool grid" width="880">
+<img src=".github/screenshots/home.png" alt="locadocs home with the file drop zone" width="880">
 
 </div>
 
@@ -25,11 +25,11 @@ locadocs is a document toolkit that runs entirely on the client. PDF, Office, da
 
 <table>
   <tr>
-    <td width="50%"><img src=".github/screenshots/convert.png" alt="PDF to Word converter"></td>
+    <td width="50%"><img src=".github/screenshots/convert.png" alt="File list with an output format per file"></td>
     <td width="50%"><img src=".github/screenshots/viewer.png" alt="PDF viewer with editing tools"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Converter with a file ready to convert</sub></td>
+    <td align="center"><sub>Files ready to convert, each with its own output format</sub></td>
     <td align="center"><sub>PDF viewer with page and markup tools</sub></td>
   </tr>
 </table>
@@ -40,14 +40,14 @@ locadocs is a document toolkit that runs entirely on the client. PDF, Office, da
 
 ### Convert
 
-Pick a tool, drop your files and download the result. Each tool shows real progress.
+1 page does it all. Drop your files (or choose them), pick an output format for each file, then press Convert. Results download right away, with real progress while they work. Drop 2 or more PDFs or images to merge them into 1 PDF instead. Any file in the list can also be opened in the viewer.
 
 | Category | Tools                                                                                                   |
 | -------- | ------------------------------------------------------------------------------------------------------- |
-| PDF      | PDF to Word, PDF to images (PNG), PDF to text, merge PDFs and images, split a PDF into pages            |
+| PDF      | PDF to Word, PDF to images (PNG), PDF to text, split a PDF into 1 file per page, merge PDFs and images  |
 | Office   | Word, Excel or PowerPoint to an exact PDF (LibreOffice), Word to HTML or Markdown, Excel to CSV or JSON |
 | Data     | CSV to Excel or JSON, Markdown to HTML                                                                  |
-| Images   | Images to a single PDF, any image to PNG, JPG, WebP or AVIF                                             |
+| Images   | Any image to PDF, PNG, JPG, WebP or AVIF                                                                |
 
 ### View
 
@@ -92,7 +92,7 @@ The build targets Cloudflare Pages. `npm run build` also writes `dist/_headers`,
 
 ## Tech stack
 
-- **Svelte 5 + Vite:** single page app with hash routes such as `#convert/pdf-word`, no router library
+- **Svelte 5 + Vite:** single page app, no router library. `index.html` carries a static copy of the home page with its CSS inlined, so it paints before any script loads
 - **PDFium** via [embedpdf](https://github.com/embedpdf/embed-pdf-viewer): PDF viewer, editing, and PDF to Word, image and text exports
 - **pdf-lib:** merge, split, and images to PDF
 - **LibreOffice WASM** ([ZetaOffice](https://zetaoffice.net)): Exact PDF, run in a hidden iframe
