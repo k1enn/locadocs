@@ -1,5 +1,6 @@
 package-lock.json
 CHANGELOG.md
+.release-please-manifest.json
 public/lo
 reports
 research_notes
