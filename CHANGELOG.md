@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/k1enn/locadocs/compare/v0.1.0...v0.2.0) (2026-12-20)
+
+
+### Features
+
+* **ui:** one page convert and view, strawberry theme, faster first paint ([#4](https://github.com/k1enn/locadocs/issues/4)) ([36cb500](https://github.com/k1enn/locadocs/commit/36cb50084fc50061f3c3c7236544b35e12b17e45))
+
 ## 0.1.0 (2026-12-20)
 
 
