@@ -21,3 +21,6 @@ simple = { limit = 10, period = 60 }
 [observability.logs]
 enabled = true
 invocation_logs = true
+
+# PR branches deploy with `wrangler preview`, which requires this block. Previews inherit no bindings, so they never touch prod D1.
+[previews]

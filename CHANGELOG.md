@@ -1,0 +1,42 @@
+# Changelog
+
+## 0.1.0 (2026-12-20)
+
+
+### Features
+
+* add app shell and routing ([6e2ecec](https://github.com/k1enn/locadocs/commit/6e2ecec2967a8eea94239efacdf449c8e8725a08))
+* add confetti ([f904a72](https://github.com/k1enn/locadocs/commit/f904a72527e7ddb6a320c7a28c2cfb5119cf138d))
+* add file save helpers ([20705b2](https://github.com/k1enn/locadocs/commit/20705b25cb6ff4040cc73c5fd938aa30b220c778))
+* anonymous tool usage telemetry ([99e209f](https://github.com/k1enn/locadocs/commit/99e209fa34f9248f41a59a08313474bdb3875102))
+* anonymous tool usage telemetry ([99e209f](https://github.com/k1enn/locadocs/commit/99e209fa34f9248f41a59a08313474bdb3875102))
+* **convert:** add job registry ([5efaeef](https://github.com/k1enn/locadocs/commit/5efaeef9605d4657d4c34f4777d315794f25360c))
+* **convert:** add tool grid and screen ([8c36d99](https://github.com/k1enn/locadocs/commit/8c36d99c9afef8b598efe6f0b72328afbba0c98f))
+* detect file kind ([71de25b](https://github.com/k1enn/locadocs/commit/71de25b5a281e8806d50c121077058855db6d678))
+* **lo:** add exact pdf engine ([2897b49](https://github.com/k1enn/locadocs/commit/2897b496f54905f232ce92fe5951dd0444a1032b))
+* observe ([5f197be](https://github.com/k1enn/locadocs/commit/5f197beccac875720368fbae94aa4039272cefb9))
+* **pdf:** export word, images, text ([a658c91](https://github.com/k1enn/locadocs/commit/a658c91fc9cf92e23f324741269627acb0c8d2d9))
+* **pdf:** merge and split pdf ([5e736cf](https://github.com/k1enn/locadocs/commit/5e736cf35ab2dba80a5b65cdc0c8b46a1ad31e50))
+* remember recent files ([1c6e7fd](https://github.com/k1enn/locadocs/commit/1c6e7fd3bd9cfa851107c89a74a3d33d68a8f2f9))
+* **seo:** add meta, json-ld and llms.txt, drop spa fallback for agent audits ([d0ffbd4](https://github.com/k1enn/locadocs/commit/d0ffbd41c451343abba18486f9a8eddfccfe6ed3))
+* **telemetry:** add d1 worker with drizzle schema and rate limit ([3cd882c](https://github.com/k1enn/locadocs/commit/3cd882c8f89cb58f36f109ac10d5e968ca4348b9))
+* **telemetry:** track job runs and viewer opens ([4edf0f8](https://github.com/k1enn/locadocs/commit/4edf0f85c79f3d6a6f96664679f95d556c1104f1))
+* **viewers:** add viewer registry ([c79fd5e](https://github.com/k1enn/locadocs/commit/c79fd5e177a0e311b63044e0d177a1a499b8139c))
+* **viewers:** view and edit pdf ([d639eab](https://github.com/k1enn/locadocs/commit/d639eab3a772623c8849590831420e13f639f9c0))
+* **viewers:** view and export images ([fac9422](https://github.com/k1enn/locadocs/commit/fac9422f605d183fb64faa8a09f5e04887103838))
+* **viewers:** view csv and xlsx ([d04e7e2](https://github.com/k1enn/locadocs/commit/d04e7e2d6a04df3b02e6ab654a6b67517e611561))
+* **viewers:** view docx and pptx ([082497e](https://github.com/k1enn/locadocs/commit/082497e146affde29ad5edd7acb129fea1a58443))
+* **viewers:** view text and markdown ([9edba48](https://github.com/k1enn/locadocs/commit/9edba48626341ab31c43086387cffa978c2731e2))
+
+
+### Bug Fixes
+
+* **font:** wait for font before mount ([a544c4a](https://github.com/k1enn/locadocs/commit/a544c4a5b97995431659e3f7ca5791d268585401))
+* **pdf:** clean corrupted glyphs ([3f2c149](https://github.com/k1enn/locadocs/commit/3f2c149a8d29688105cddcb3fde0e25360225226))
+* **telemetry:** add build script for Workers Builds ([43ca2a4](https://github.com/k1enn/locadocs/commit/43ca2a425eb4e4925738e9ed777b199386f803d8))
+
+
+### Performance Improvements
+
+* **pdf:** drop bundled Arabic and Hebrew fallback fonts ([c4e61af](https://github.com/k1enn/locadocs/commit/c4e61afcfdf3eb239f56fb5cbeb8b9b52523b53f))
+* **pdf:** warm engine while user picks a file ([83bed78](https://github.com/k1enn/locadocs/commit/83bed78854cc45605a88a14e027a661a738814e7))

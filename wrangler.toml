@@ -1,0 +1,10 @@
+# Mirrors the live auto-detected config. PR branches deploy with `wrangler preview`, which needs the previews block.
+# TOML on purpose: wrangler prefers any wrangler.json(c) in a parent folder over telemetry/wrangler.toml.
+name = "locadocs"
+compatibility_date = "2026-12-16"
+
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"
+
+[previews]

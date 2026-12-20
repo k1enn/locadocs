@@ -2,13 +2,20 @@
 name: ci
 on: pull_request
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   site:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
-        with: { node-version: 24, cache: npm }
+        with: { node-version-file: .node-version, cache: npm }
       - run: npm ci
       # Prettier and oxlint cover telemetry/ too.
       - run: npm run format:check
@@ -24,7 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
-        with: { node-version: 24, cache: npm, cache-dependency-path: telemetry/package-lock.json }
+        with: { node-version-file: .node-version, cache: npm, cache-dependency-path: telemetry/package-lock.json }
       - run: npm ci
       - run: npm run check
       # Fails when schema.ts changed but no migration was generated and committed.
