@@ -2,13 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>🎀</text></svg>"
-    />
-    <meta name="theme-color" content="#ffe1ec" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#f8c8d4" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>locadocs · Private PDF & Office viewer and converter</title>
+    <title>locadocs</title>
     <meta
       name="description"
       content="View, edit and convert PDF, Word, Excel, PowerPoint, Markdown, CSV and images right in your browser. Files never leave your device: no upload, no account, works offline."
@@ -58,7 +55,40 @@
   </head>
   <body>
     <noscript>locadocs needs JavaScript to view and convert documents in your browser.</noscript>
-    <div id="app"></div>
+    <!-- static copy of the shell from App.svelte and Home.svelte: it paints with the inlined CSS before any script loads -->
+    <div id="app">
+      <header>
+        <a class="logo" href="/"><img class="brand" src="/favicon.svg" alt="" width="28" height="28" /><b>locadocs</b></a>
+        <span class="grow"></span>
+      </header>
+      <section class="sheet home">
+        <div class="hero">
+          <h1>Convert &amp; view anything ♡</h1>
+          <p class="lede">PDF, Word, Excel, PowerPoint, images and more. Files never leave ur device.</p>
+        </div>
+        <div class="drop">
+          <img class="hop" src="/favicon.svg" alt="" width="72" height="72" />
+          <p class="big">Drop files here</p>
+          <p>
+            or <label class="btn">Choose files<input class="sr" type="file" multiple /></label>
+          </p>
+          <ul class="kinds">
+            <li>PDF</li>
+            <li>Word</li>
+            <li>Excel</li>
+            <li>PowerPoint</li>
+            <li>Markdown</li>
+            <li>CSV</li>
+            <li>Text</li>
+            <li>Images</li>
+          </ul>
+        </div>
+      </section>
+      <footer>
+        <p>made with love</p>
+        <p class="small"><a href="https://github.com/k1enn/locadocs">GitHub</a> ♡ <a href="https://k1en.me">k1en.me</a></p>
+      </footer>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

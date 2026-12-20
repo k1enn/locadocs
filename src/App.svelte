@@ -1,45 +1,24 @@
 <script lang="ts">
   import type { Attachment } from 'svelte/attachments'
+  import { tick } from 'svelte'
   import { kindOf } from './kind'
-  import { bytes } from './files'
   import { viewers, warmEngine } from './viewers'
-  import { jobs } from './convert'
   import * as recent from './recent'
-  import Convert from './Convert.svelte'
-  import Job from './Job.svelte'
+  import Home from './Home.svelte'
+  import Motif from './Motif.svelte'
   import { confetti } from './confetti'
   import { track, uses } from './telemetry'
 
-  let hash = $state(location.hash)
-  const view = $derived(hash === '#view')
-  const job = $derived(hash.startsWith('#convert/') ? jobs.find((j) => j.id === hash.slice('#convert/'.length)) : undefined)
+  // files picked in the static shell before this script loaded
+  let { early }: { early: File[] } = $props()
 
+  let hash = $state(location.hash)
   let file = $state<File | null>(null)
+  const viewing = $derived(hash === '#view' && !!file)
   let status = $state('')
   let dragging = $state(false)
   let printable = $state(false)
-  let recents = $state<recent.Recent[]>([])
   let away = $state(false)
-
-  // IDB fails in some private modes; an empty list just hides the section.
-  const refresh = () =>
-    recent.list().then(
-      (r) => (recents = r),
-      () => (recents = []),
-    )
-  refresh()
-
-  const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' })
-  const ago = (t: number) => {
-    const s = (t - Date.now()) / 1000
-    for (const [unit, n] of [
-      ['day', 86400],
-      ['hour', 3600],
-      ['minute', 60],
-    ] as const)
-      if (-s >= n) return rtf.format(Math.round(s / n), unit)
-    return 'just now'
-  }
 
   // Starts the viewer chunk fetch the moment a file arrives; a late result for a closed file is cleaned up.
   const show =
@@ -67,7 +46,7 @@
           else {
             status = ''
             track({ kind, ok: true })
-            recent.put(f).then(refresh, () => {})
+            recent.put(f).catch(() => {})
             // a hidden viewer has a 0 width rect, so only a visible load sprinkles
             const r = el.getBoundingClientRect()
             if (r.width) confetti(r.left + r.width / 2, r.top, { n: 24, power: 4, up: 1 })
@@ -95,13 +74,27 @@
     file = f
     location.hash = '#view'
   }
+  const close = () => {
+    file = null
+    location.hash = ''
+  }
+
+  // home and viewer cross fade; old browsers just swap
+  const route = () => {
+    const swap = () => {
+      hash = location.hash
+      return tick()
+    }
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) swap()
+    else document.startViewTransition(swap)
+  }
 </script>
 
 <svelte:window
-  onhashchange={() => (hash = location.hash)}
+  onhashchange={route}
   ondragover={(e) => {
     e.preventDefault()
-    if (!dragging && !job && e.dataTransfer?.items[0]?.type === 'application/pdf') warm()
+    if (!dragging && e.dataTransfer?.items[0]?.type === 'application/pdf') warm()
     dragging = true
   }}
   ondragleave={(e) => {
@@ -111,37 +104,35 @@
     e.preventDefault()
     dragging = false
     if (e.dataTransfer?.files.length) confetti(e.clientX, e.clientY)
-    // A tool screen takes its own drops.
-    if (!job) open(e.dataTransfer?.files[0])
+    // Home takes drops into its list; the viewer swaps to the dropped file.
+    if (viewing) open(e.dataTransfer?.files[0])
   }}
 />
 <svelte:document onvisibilitychange={() => (away = document.hidden)} />
 
 <div class="fx float" class:away aria-hidden="true">
-  {#each [...'🎀💗✨🎀💗✨🎀💗'] as g, i}<span style:--i={i}>{g}</span>{/each}
+  {#each ['berry', 'bow', 'heart', 'berry', 'heart', 'bow', 'berry', 'heart'] as const as m, i}<span style:--i={i}><Motif name={m} /></span>{/each}
 </div>
 
-{#snippet opener(text: string, cls = 'btn')}
-  <label class={cls}>{text}<input class="sr" type="file" onclick={warm} onchange={(e) => open(e.currentTarget.files?.[0])} /></label>
-{/snippet}
-
+<!-- header, home hero and footer mirror the static shell in index.html: keep both in step -->
 <header>
-  <span class="brand" aria-hidden="true">🎀</span>
-  <b>locadocs</b>
-  <nav>
-    <a href="#convert" aria-current={view ? undefined : 'page'}>Convert</a>
-    <a href="#view" aria-current={view ? 'page' : undefined}>View</a>
-  </nav>
-  {#if view && file}
+  <a
+    class="logo"
+    href="/"
+    onclick={(e) => {
+      e.preventDefault()
+      close()
+    }}
+  >
+    <img class="brand" src="/favicon.svg" alt="" width="28" height="28" /><b>locadocs</b>
+  </a>
+  {#if viewing && file}
     <span class="name" title={file.name}>{file.name}</span>
     <span class="status" role="status">{status}</span>
     <span class="grow"></span>
     {#if printable}<button class="btn quiet" onclick={() => window.print()}>Print / PDF</button>{/if}
-    {@render opener('Open', 'btn quiet')}
-    <button class="btn" onclick={() => (file = null)}>Close</button>
-  {:else if view}
-    <span class="grow"></span>
-    {@render opener('Open file')}
+    <label class="btn quiet">Open<input class="sr" type="file" onclick={warm} onchange={(e) => open(e.currentTarget.files?.[0])} /></label>
+    <button class="btn" onclick={close}>Close</button>
   {:else}
     <span class="grow"></span>
   {/if}
@@ -160,79 +151,25 @@
   </a>
 </header>
 
-<!-- stays mounted on other pages so switching tabs keeps the open viewer -->
+<!-- both stay mounted, so viewing a file keeps the list and closing keeps the viewer state cheap -->
 {#key file}
   {#if file}
-    <main class="sheet" hidden={!view} {@attach show(file)}></main>
+    <main class="sheet" hidden={!viewing} {@attach show(file)}></main>
   {/if}
 {/key}
-
-{#if !view}
-  {#if job}
-    {#key job.id}<Job {job} {dragging} />{/key}
-  {:else}
-    <Convert />
-  {/if}
-{:else if !file}
-  <section class="sheet drop" class:over={dragging}>
-    <p class="big">{dragging ? 'Let go, I got it ♡' : 'Drop a file here'}</p>
-    <p>or {@render opener('choose one')}</p>
-    <ul class="kinds">
-      {#each ['PDF', 'Word', 'Excel', 'PowerPoint', 'Markdown', 'CSV', 'Text', 'Images'] as t (t)}<li>{t}</li>{/each}
-    </ul>
-    <p class="note">Files never leave ur device.</p>
-    {#if recents.length}
-      <div class="recent">
-        <div class="recent-head"><b>Recent</b><button class="link" onclick={() => recent.clear().then(refresh)}>Forget all</button></div>
-        <ol>
-          {#each recents as r (r.key)}
-            <li>
-              <button class="open" title="Open {r.name}" onclick={() => open(r.file)}>
-                <span class="chip">{r.name.split('.').pop()}</span>
-                <span class="rname">{r.name}</span>
-                <span class="meta">{bytes(r.size)} · {ago(r.at)}</span>
-              </button>
-              <button class="x" aria-label="Forget {r.name}" onclick={() => recent.remove(r.key).then(refresh)}>×</button>
-            </li>
-          {/each}
-        </ol>
-      </div>
-    {/if}
-  </section>
-{/if}
+<Home {early} {dragging} active={!viewing} onview={open} />
 
 <footer>
   <p>
-    {#await uses() then n}{#if n != null}Thank you for <b>{n.toLocaleString()}</b> conversion{n === 1 ? '' : 's'} ♡{:else}made with love{/if}{/await}
+    {#await uses()}made with love{:then n}{#if n != null}Thank you for <b>{n.toLocaleString()}</b> conversion{n === 1 ? '' : 's'} ♡{:else}made with love{/if}{/await}
   </p>
   <p class="small">
-    © {new Date().getFullYear()} k1en ♡
     <a href="https://github.com/k1enn/locadocs" target="_blank" rel="noopener noreferrer">GitHub</a> ♡
     <a href="https://k1en.me" target="_blank" rel="noopener noreferrer">k1en.me</a>
   </p>
 </footer>
 
 <style>
-  header {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin: 14px 14px 0;
-    padding: 8px 10px 8px 18px;
-    background: #fff;
-    border: 2px solid var(--pink-100);
-    border-radius: 999px;
-    box-shadow: var(--shadow);
-  }
-  .brand {
-    font-size: 1.4rem;
-    line-height: 1;
-  }
-  b {
-    font-size: 1.15rem;
-    letter-spacing: 0.02em;
-    color: var(--pink-ink);
-  }
   .name {
     min-width: 0;
     overflow: hidden;
@@ -250,94 +187,10 @@
     background: var(--butter);
     font-size: 0.9rem;
   }
-  .grow {
-    flex: 1;
-  }
-  nav {
-    display: flex;
-    gap: 4px;
-    padding: 3px;
-    border-radius: 999px;
-    background: var(--pink-50);
-  }
-  nav a {
-    padding: 0.1em 0.9em;
-    border-radius: 999px;
-    color: var(--cocoa-soft);
-    font-weight: 700;
-    text-decoration: none;
-    transition: transform 0.25s var(--spring);
-  }
-  nav a:hover {
-    color: var(--pink-ink);
-    transform: translateY(-1px);
-  }
-  nav a:active {
-    transform: scale(0.94);
-  }
-  nav a[aria-current='page'] {
-    background: var(--pink-400);
-    color: #fff;
-  }
-  .ico {
-    display: grid;
-    place-items: center;
-    width: 2.1rem;
-    height: 2.1rem;
-    border-radius: 50%;
-    color: var(--cocoa-soft);
-    transition:
-      background 0.15s,
-      color 0.15s;
-  }
-  .ico:hover {
-    background: var(--pink-50);
-    color: var(--pink-ink);
-  }
-  .ico svg {
-    width: 1.2rem;
-    height: 1.2rem;
-  }
-  /* the footer carries these links on small screens */
-  @media (max-width: 640px) {
-    .ico {
-      display: none;
-    }
-  }
-
-  /* lace trim: scalloped top edge */
-  footer {
-    position: relative;
-    margin: 0 14px 14px;
-    padding: 8px 20px;
-    border-radius: 0 0 var(--round) var(--round);
-    background: #fff;
-    box-shadow: var(--shadow);
-    line-height: 1.5;
-    color: var(--cocoa-soft);
-    text-align: center;
-  }
-  .small {
-    font-size: 0.78rem;
-    opacity: 0.85;
-  }
-  footer::before {
-    content: '';
-    position: absolute;
-    inset: auto 0 100%;
-    height: 7px;
-    background: radial-gradient(circle at 50% 100%, #fff 5px, transparent 5.6px) 0 0 / 14px 7px repeat-x;
-  }
-  footer p {
-    margin: 0;
-  }
-  footer a {
-    color: var(--pink-ink);
-    font-weight: 700;
-    text-decoration: underline dotted;
-  }
 
   main {
+    min-height: 0;
+    overflow: auto;
     padding: 24px 28px;
     border: 2px solid var(--pink-100);
   }
@@ -350,151 +203,8 @@
     margin-top: 0;
   }
 
-  .drop {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: safe center;
-    gap: 0.4rem;
-    padding: 24px;
-    text-align: center;
-    border: 3px dashed var(--pink-200);
-    transition:
-      background 0.2s,
-      border-color 0.2s,
-      transform 0.2s;
-  }
-  .drop.over {
-    background: var(--pink-50);
-    border-color: var(--pink-400);
-    border-style: solid;
-    transform: scale(1.01);
-  }
-  .big {
-    margin: 0;
-    font-size: clamp(1.6rem, 4vw, 2.4rem);
-    font-weight: 700;
-    color: var(--pink-ink);
-  }
-  .drop p {
-    margin: 0;
-  }
-  .note {
-    color: var(--cocoa-soft);
-    font-size: 0.9rem;
-  }
-  .kinds {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-    margin: 1.2rem 0;
-    padding: 0;
-    list-style: none;
-  }
-  .kinds li,
-  .chip {
-    padding: 0.1em 0.9em;
-    border-radius: 999px;
-    font-size: 0.9rem;
-    background: var(--pink-100);
-  }
-  .kinds li:nth-child(4n + 2),
-  ol li:nth-child(4n + 2) .chip {
-    background: var(--mint);
-  }
-  .kinds li:nth-child(4n + 3),
-  ol li:nth-child(4n + 3) .chip {
-    background: var(--butter);
-  }
-  .kinds li:nth-child(4n + 4),
-  ol li:nth-child(4n + 4) .chip {
-    background: var(--lavender);
-  }
-
-  .recent {
-    width: min(34rem, 100%);
-    margin-top: 1.4rem;
-    text-align: left;
-  }
-  .recent-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    padding: 0 0.6rem;
-    color: var(--pink-ink);
-  }
-  button {
-    font: inherit;
-    color: inherit;
-    background: none;
-    border: 0;
-    cursor: pointer;
-  }
-  .link {
-    font-size: 0.85rem;
-    color: var(--cocoa-soft);
-    text-decoration: underline dotted;
-    text-underline-offset: 3px;
-  }
-  .link:hover,
-  .x:hover {
-    color: var(--pink-ink);
-  }
-  ol {
-    margin: 0.3rem 0 0;
-    padding: 0;
-    list-style: none;
-  }
-  ol li {
-    display: flex;
-    align-items: center;
-    border-radius: 14px;
-    transition: background 0.15s;
-  }
-  ol li:hover {
-    background: var(--pink-50);
-  }
-  .open {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    padding: 0.35rem 0.6rem;
-    text-align: left;
-  }
-  .chip {
-    flex: none;
-    min-width: 3.6em;
-    text-align: center;
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-  }
-  .rname {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .meta {
-    flex: none;
-    font-size: 0.82rem;
-    color: var(--cocoa-soft);
-  }
-  .x {
-    flex: none;
-    width: 2rem;
-    height: 2rem;
-    border-radius: 50%;
-    font-size: 1.2rem;
-    line-height: 1;
-    color: var(--cocoa-soft);
-  }
-  header {
-    flex-wrap: wrap;
+  .float :global(.motif) {
+    display: block;
   }
 
   /* z-index -1 paints above the body gingham but under every sheet */
@@ -530,7 +240,7 @@
 
   /* viewer output: markdown, text, tables, docx */
   main :global(:is(h1, h2, h3)) {
-    color: var(--pink-ink);
+    color: var(--berry-ink);
     line-height: 1.3;
   }
   main :global(h2:not(:first-child)) {

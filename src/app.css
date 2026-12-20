@@ -1,17 +1,18 @@
 :root {
-  --cream: #fffaf5;
-  --pink-50: #fff0f5;
-  --pink-100: #ffe1ec;
-  --pink-200: #fbc6d8;
-  --pink-400: #f08fb1;
-  --pink-ink: #b83d70;
-  --cocoa: #5e4450;
-  --cocoa-soft: #8a6f7b;
-  --mint: #d6f1e6;
-  --butter: #fff2c4;
-  --lavender: #ece3fb;
-  --round: 22px;
-  --shadow: 0 6px 20px rgb(240 143 177 / 0.18);
+  /* Mezzo Piano x strawberry: pastel base, strawberry red only as the accent */
+  --cream: #fff6ec;
+  --pink-50: #fff1f4;
+  --pink-100: #fde1e8;
+  --pink-200: #f8c8d4;
+  --berry: #d7263d;
+  --berry-ink: #a3122a;
+  --cocoa: #5b3a33;
+  --cocoa-soft: #8b5e4a;
+  --mint: #dcefe0;
+  --butter: #fff0c7;
+  --latte: #f3e3d8;
+  --round: 24px;
+  --shadow: 0 8px 24px rgb(163 18 42 / 0.1);
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   color-scheme: light;
 }
@@ -22,7 +23,7 @@
 
 body {
   margin: 0;
-  height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   color: var(--cocoa);
@@ -32,9 +33,13 @@ body {
     'Hiragino Maru Gothic ProN',
     system-ui,
     sans-serif;
-  /* gingham: 2 crossing translucent stripes, darker where they overlap */
-  background: linear-gradient(90deg, rgb(251 198 216 / 0.22) 50%, transparent 0), linear-gradient(rgb(251 198 216 / 0.22) 50%, transparent 0), var(--cream);
-  background-size: 28px 28px;
+  /* picnic gingham: 2 crossing translucent stripes, darker where they overlap */
+  background: linear-gradient(90deg, rgb(240 143 168 / 0.16) 50%, transparent 0), linear-gradient(rgb(240 143 168 / 0.16) 50%, transparent 0), var(--cream);
+  background-size: 32px 32px;
+}
+/* an open viewer scrolls inside its own sheet, so the page locks to the screen */
+body:has(main.sheet:not([hidden])) {
+  height: 100dvh;
 }
 
 #app {
@@ -42,12 +47,12 @@ body {
 }
 
 a {
-  color: var(--pink-ink);
+  color: var(--berry-ink);
   text-underline-offset: 3px;
 }
 
 :focus-visible {
-  outline: 3px solid var(--pink-400);
+  outline: 3px solid var(--berry);
   outline-offset: 2px;
 }
 
@@ -64,33 +69,38 @@ a {
   align-items: center;
   gap: 0.4em;
   padding: 0.35em 1.1em;
-  border: 2px solid var(--pink-400);
+  border: 2px solid var(--berry);
   border-radius: 999px;
-  background: var(--pink-100);
-  color: var(--cocoa);
+  /* satin ribbon: a soft sheen on the top half */
+  background: linear-gradient(rgb(255 255 255 / 0.22), transparent 60%), var(--berry);
+  color: #fff;
   font: inherit;
   font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 3px 0 var(--pink-200);
+  --edge: var(--berry-ink);
+  box-shadow: 0 3px 0 var(--edge);
   transition:
     transform 0.25s var(--spring),
     box-shadow 0.12s;
 }
 .btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 0 var(--pink-200);
+  box-shadow: 0 5px 0 var(--edge);
 }
 .btn:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--pink-200);
+  transform: translateY(2px) scale(0.97);
+  box-shadow: 0 1px 0 var(--edge);
 }
 .btn:has(:focus-visible) {
-  outline: 3px solid var(--pink-400);
+  outline: 3px solid var(--berry);
   outline-offset: 2px;
 }
 .btn.quiet {
   background: #fff;
   border-color: var(--pink-200);
+  color: var(--cocoa);
+  --edge: var(--pink-200);
 }
 
 /* decorative layers: floating ribbons and the confetti canvas */
@@ -114,18 +124,60 @@ a {
 }
 .sheet {
   flex: 1;
-  min-height: 0;
   margin: 14px;
   background: #fff;
   border-radius: var(--round);
   box-shadow: var(--shadow);
-  overflow: auto;
-  animation: page-in 0.18s ease-out backwards;
+  animation: page-in 0.4s var(--spring) backwards;
 }
 @keyframes page-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(14px) scale(0.985);
+  }
+}
+
+/* the strawberry above each drop zone; hops faster while a file hovers */
+.hop {
+  line-height: 1;
+  animation: hop 2.4s var(--spring) infinite;
+}
+.over .hop {
+  animation-duration: 0.6s;
+}
+@keyframes hop {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  20% {
+    transform: translateY(-14px) rotate(-8deg) scale(1.06, 0.96);
+  }
+  40% {
+    transform: translateY(0) rotate(6deg) scale(0.96, 1.04);
+  }
+}
+
+/* route changes run as view transitions: the page fades up while the named header stays put */
+@supports (view-transition-name: none) {
+  .sheet {
+    animation: none;
+  }
+}
+::view-transition-group(*) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+::view-transition-old(root) {
+  animation: 0.15s ease-in both fade-out;
+}
+::view-transition-new(root) {
+  animation: 0.35s ease-out both page-in;
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
   }
 }
 
@@ -164,4 +216,190 @@ a {
     margin: 0 auto;
     box-shadow: none;
   }
+}
+
+/* shell: shared by App.svelte, Home.svelte and the static copy in index.html that paints before any script runs */
+.grow {
+  flex: 1;
+}
+/* sticky pill; 28px radius is a full pill at 1 line and stays tidy when it wraps */
+header {
+  view-transition-name: header;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 56px;
+  margin: 14px 14px 0;
+  padding: 8px 10px 8px 14px;
+  background: rgb(255 255 255 / 0.92);
+  backdrop-filter: blur(8px);
+  border: 2px solid var(--pink-100);
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+}
+/* compact buttons keep the header 1 height in every state */
+header .btn {
+  padding-block: 0.1em;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+}
+.logo b {
+  font-size: 1.15rem;
+  letter-spacing: 0.02em;
+  color: var(--berry-ink);
+}
+.brand {
+  transition: transform 0.4s var(--spring);
+}
+.logo:hover .brand {
+  transform: rotate(-14deg) scale(1.12);
+}
+.ico {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  color: var(--cocoa-soft);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.ico:hover {
+  background: var(--pink-50);
+  color: var(--berry-ink);
+}
+.ico svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+/* the footer carries these links on small screens */
+@media (max-width: 640px) {
+  .ico {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  header {
+    gap: 0.4rem;
+    padding-inline: 10px 8px;
+  }
+}
+
+/* lace trim: scalloped top edge */
+footer {
+  position: relative;
+  margin: 0 14px 14px;
+  padding: 8px 20px;
+  border-radius: 0 0 var(--round) var(--round);
+  background: #fff;
+  box-shadow: var(--shadow);
+  line-height: 1.5;
+  color: var(--cocoa-soft);
+  text-align: center;
+}
+footer::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 100%;
+  height: 7px;
+  background: radial-gradient(circle at 50% 100%, #fff 5px, transparent 5.6px) 0 0 / 14px 7px repeat-x;
+}
+footer p {
+  margin: 0;
+}
+footer a {
+  color: var(--berry-ink);
+  font-weight: 700;
+  text-decoration: underline dotted;
+}
+.small {
+  font-size: 0.78rem;
+  opacity: 0.85;
+}
+
+.home {
+  padding: clamp(20px, 4vw, 40px) clamp(16px, 4vw, 40px);
+}
+.hero {
+  margin-bottom: 1.4rem;
+  text-align: center;
+}
+.hero h1 {
+  margin: 0;
+  font-size: clamp(1.7rem, 5vw, 2.8rem);
+  line-height: 1.2;
+  color: var(--berry-ink);
+}
+.lede {
+  margin: 0.4rem 0 0;
+  color: var(--cocoa-soft);
+}
+.drop {
+  width: min(46rem, 100%);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 32px 16px;
+  text-align: center;
+  border: 3px dashed var(--pink-200);
+  border-radius: var(--round);
+  background: var(--pink-50);
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    transform 0.2s;
+}
+.drop.over {
+  background: var(--pink-100);
+  border-color: var(--berry);
+  border-style: solid;
+  transform: scale(1.01);
+}
+.drop p {
+  margin: 0;
+}
+.drop .btn {
+  padding: 0.45em 1.6em;
+  font-size: 1.15rem;
+}
+.big {
+  margin: 0;
+  font-size: clamp(1.4rem, 3.5vw, 2rem);
+  font-weight: 700;
+  color: var(--berry-ink);
+}
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.kinds li {
+  padding: 0.1em 0.9em;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  background: #fff;
+}
+.kinds li:nth-child(4n + 2) {
+  background: var(--mint);
+}
+.kinds li:nth-child(4n + 3) {
+  background: var(--butter);
+}
+.kinds li:nth-child(4n + 4) {
+  background: var(--latte);
 }

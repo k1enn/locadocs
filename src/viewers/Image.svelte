@@ -185,15 +185,15 @@
   }
   input[type='number']:focus {
     outline: none;
-    border-color: var(--pink-400);
+    border-color: var(--berry);
   }
   input[type='number']:invalid {
-    border-color: var(--pink-ink);
+    border-color: var(--berry-ink);
     background: var(--butter);
   }
   input[type='range'] {
     width: 100%;
-    accent-color: var(--pink-400);
+    accent-color: var(--berry);
   }
 
   .pills {
@@ -216,15 +216,15 @@
       border-color 0.12s;
   }
   .pill:hover {
-    border-color: var(--pink-400);
+    border-color: var(--berry);
   }
   .pill.on {
-    background: var(--pink-400);
-    border-color: var(--pink-400);
+    background: var(--berry);
+    border-color: var(--berry);
     color: #fff;
   }
   .pill:has(:focus-visible) {
-    outline: 3px solid var(--pink-400);
+    outline: 3px solid var(--berry);
     outline-offset: 2px;
   }
 
@@ -246,8 +246,8 @@
     background: var(--butter);
   }
   .bad {
-    background: var(--lavender);
-    color: var(--pink-ink);
+    background: var(--latte);
+    color: var(--berry-ink);
   }
 
   @media (max-width: 720px) {

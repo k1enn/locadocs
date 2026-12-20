@@ -5,11 +5,12 @@ import './app.css'
 import { mount } from 'svelte'
 import App from './App.svelte'
 
-// Wait for the font before first paint so text never swaps from the fallback; a failed load still mounts.
-await Promise.allSettled(['400', '700'].map((w) => document.fonts.load(`${w} 1em "Zen Maru Gothic"`)))
+// index.html already painted a static copy of the shell; swap it for the live app, keeping any files picked meanwhile.
+const root = document.getElementById('app')!
+const early = [...(root.querySelector<HTMLInputElement>('input[type=file]')?.files ?? [])]
+root.replaceChildren()
+const app = mount(App, { target: root, props: { early } })
 
-const app = mount(App, {
-  target: document.getElementById('app')!,
-})
+if (import.meta.env.PROD && 'serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js', { scope: '/' }))
 
 export default app

@@ -125,7 +125,7 @@
     background: var(--mint);
   }
   .group:nth-child(3) {
-    background: var(--lavender);
+    background: var(--latte);
   }
   .group:nth-child(4) {
     background: var(--butter);
@@ -154,7 +154,7 @@
     cursor: default;
   }
   .mode[aria-checked='true'] {
-    background: var(--pink-400);
+    background: var(--berry);
     color: #fff;
   }
   .danger {
