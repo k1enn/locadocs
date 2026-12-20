@@ -80,7 +80,15 @@
   }
 
   // home and viewer cross fade; old browsers just swap
+  // diagnostics panel: type its code, tap the logo 23 times, or open #2312
+  const diagnostics = () => import('./diag').then((m) => m.open())
+  let typed = ''
+  let taps = 0
+  let lastTap = 0
+  if (location.hash === '#2312') diagnostics()
+
   const route = () => {
+    if (location.hash === '#2312') diagnostics()
     const swap = () => {
       hash = location.hash
       return tick()
@@ -92,6 +100,11 @@
 
 <svelte:window
   onhashchange={route}
+  onkeydown={(e) => {
+    if ((e.target as Element).closest('input, select, textarea')) return
+    typed = (typed + e.key).slice(-3).toLowerCase()
+    if (typed === 'nhi') diagnostics()
+  }}
   ondragover={(e) => {
     e.preventDefault()
     if (!dragging && e.dataTransfer?.items[0]?.type === 'application/pdf') warm()
@@ -121,6 +134,9 @@
     href="/"
     onclick={(e) => {
       e.preventDefault()
+      taps = e.timeStamp - lastTap < 1500 ? taps + 1 : 1
+      lastTap = e.timeStamp
+      if (taps === 23) diagnostics()
       close()
     }}
   >
