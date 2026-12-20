@@ -31,10 +31,13 @@ export default defineConfig({
     svelte(),
     VitePWA({
       registerType: 'autoUpdate',
+      // main.ts registers the worker: the injected <script src=registerSW.js> blocked every paint for 1 round trip
+      injectRegister: false,
       manifest: false,
       workbox: {
         // Precache only the shell; viewer chunks and .wasm are cached on first use.
-        globPatterns: ['index.html', 'assets/index-*.{js,css}'],
+        // The CSS ships inside index.html; favicon.svg draws the static shell's strawberries.
+        globPatterns: ['index.html', 'favicon.svg', 'assets/index-*.js'],
         // The Exact PDF iframe must get its own page and CSP, not the app shell.
         navigateFallbackDenylist: [/^\/lo\//],
         runtimeCaching: [
@@ -45,6 +48,31 @@ export default defineConfig({
         ],
       },
     }),
+    {
+      // Inline the shell CSS, so the static shell in index.html paints with the HTML alone: 1 round trip, no script.
+      name: 'inline-css',
+      transformIndexHtml: {
+        order: 'post',
+        handler: (html, ctx) => {
+          for (const [name, a] of Object.entries(ctx.bundle ?? {}))
+            if (a.type === 'asset' && /^assets\/index-.*\.css$/.test(name))
+              html = html.replace(new RegExp(`<link rel="stylesheet"[^>]*href="/${name}"[^>]*>`), () => `<style>${a.source}</style>`)
+          return html
+        },
+      },
+    },
+    {
+      // Preloading starts the 2 shell fonts with the HTML instead of after layout, so the fallback font shows for less time.
+      name: 'preload-fonts',
+      transformIndexHtml: (_, ctx) =>
+        Object.keys(ctx.bundle ?? {})
+          .filter((f) => /zen-maru-gothic-latin-(400|700)-normal.*\.woff2$/.test(f))
+          .map((f) => ({
+            tag: 'link',
+            attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: `/${f}`, crossorigin: true },
+            injectTo: 'head' as const,
+          })),
+    },
     {
       name: 'csp',
       configureServer: (s) => void s.middlewares.use(cspFor),
