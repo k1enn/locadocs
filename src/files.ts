@@ -6,8 +6,8 @@ export function save(files: File[]) {
   }
 }
 
-// "report.final.pdf" -> "report.final-merged.pdf"
-export const rename = (name: string, suffix: string, ext: string) => `${name.replace(/\.[^.]+$/, '')}${suffix}.${ext}`
+// "report.final.pdf" -> "report.final-merged.pdf"; a leading dot is part of the name: ".md" -> ".md.html"
+export const rename = (name: string, suffix: string, ext: string) => `${name.replace(/(?!^)\.[^.]+$/, '')}${suffix}.${ext}`
 
 export const bytes = (b: number) => (b < 1024 ? `${b} B` : b < 1048576 ? `${Math.round(b / 1024)} KB` : `${(b / 1048576).toFixed(1)} MB`)
 

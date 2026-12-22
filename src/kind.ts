@@ -33,5 +33,7 @@ export const extsOf = (kinds: Kind[]) =>
 // PDF by magic bytes (misnamed files are common); OOXML zips and text formats by extension.
 export async function kindOf(file: File): Promise<Kind | null> {
   if ((await file.slice(0, 1024).text()).includes('%PDF-')) return 'pdf'
-  return byExt[file.name.split('.').pop()!.toLowerCase()] ?? null
+  const ext = file.name.split('.').pop()!.toLowerCase()
+  // hasOwn: "a.constructor" would find the member every object inherits
+  return Object.hasOwn(byExt, ext) ? byExt[ext] : null
 }
