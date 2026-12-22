@@ -77,6 +77,14 @@ export default defineConfig({
           })),
     },
     {
+      // Starts the footer's run count with the HTML instead of after the script; telemetry.ts then reuses the response.
+      name: 'preload-count',
+      transformIndexHtml: () =>
+        process.env.VITE_T_URL
+          ? [{ tag: 'link', attrs: { rel: 'preload', as: 'fetch', href: process.env.VITE_T_URL, crossorigin: true }, injectTo: 'head' }]
+          : [],
+    },
+    {
       name: 'csp',
       configureServer: (s) => void s.middlewares.use(cspFor),
       configurePreviewServer: (s) => void s.middlewares.use(cspFor),
