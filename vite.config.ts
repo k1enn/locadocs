@@ -6,6 +6,9 @@ import { VitePWA } from 'vite-plugin-pwa'
 const headers = {
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Cross-Origin-Embedder-Policy': 'require-corp',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
 }
 // Telemetry worker URL, e.g. https://locadocs-t.<you>.workers.dev. Set VITE_T_URL in Cloudflare Pages env; empty turns telemetry off.
 const tOrigin = process.env.VITE_T_URL ? ` ${new URL(process.env.VITE_T_URL).origin}` : ''
