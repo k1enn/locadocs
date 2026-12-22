@@ -1,0 +1,114 @@
+[
+  {
+    "title": "PDF to Word and PDF to text cut words with joined letters (fi, ffi) and lose emoji",
+    "severity": "High",
+    "tests": ["TXT-23", "TXT-24", "TXT-25", "DOC-05"],
+    "where": "src/pdfconvert.ts:146",
+    "cause": "PDFium reports a glyph that stands for 2 or more characters as repeated glyphs with the same box. readPage takes each repeat for a new word.",
+    "was": "AssertionError: expected 'f\\n\\ni of f\\n\\nice f\\n\\nile' to be 'fi office file'"
+  },
+  {
+    "title": "Phone photos land sideways or upside down in the PDF",
+    "severity": "High",
+    "tests": ["MRG-26", "MRG-27", "MRG-28", "MRG-29", "MRG-52", "MRG-53", "MRG-54", "MRG-55", "MRG-59"],
+    "where": "src/pdfkit.ts:33",
+    "cause": "embedJpg ignores the EXIF orientation tag, and merge does not read it either.",
+    "was": "AssertionError: expected [ [ 8, 4, +0 ] ] to deeply equal [ [ 8, 4, 180 ] ]"
+  },
+  {
+    "title": "CSV to Excel removes leading zeros: 00123 becomes 123",
+    "severity": "High",
+    "tests": ["CXL-04", "CXL-22"],
+    "where": "src/convert.ts:163",
+    "cause": "dynamicTyping turns every text that looks like a number into a number, so ids and phone numbers lose digits.",
+    "was": "AssertionError: expected [ [ 7, 123, 912345678 ] ] to deeply equal [ [ '007', '00123', '0912345678' ] ]"
+  },
+  {
+    "title": "CSV to Excel fails when a cell holds a date and time like 2024-01-02T03:04:05Z",
+    "severity": "High",
+    "tests": ["CXL-07"],
+    "where": "src/convert.ts:163",
+    "cause": "dynamicTyping makes a Date, and the Excel writer refuses a Date with no format.",
+    "was": "Error: No `format` for `Date` in row 1 colum 1. Perhaps set a global `dateFormat`"
+  },
+  {
+    "title": "PDF to images: a page turned 90 degrees comes out sideways",
+    "severity": "High",
+    "tests": ["IMG-04", "IMG-10"],
+    "where": "src/pdfconvert.ts:346",
+    "cause": "The engine draws pages unturned unless it is given the page rotation, and toImages does not pass it.",
+    "was": "AssertionError: expected [ 600, 400 ] to deeply equal [ 400, 600 ]"
+  },
+  {
+    "title": "A password protected PDF in the viewer stays on Opening… forever",
+    "severity": "High",
+    "tests": ["VIW-32"],
+    "where": "src/viewers/Pdf.svelte:33",
+    "cause": "DocumentGate gets a loading view and an error view, but nothing for a file that waits for a password.",
+    "was": "AssertionError: expected 'Opening…' to match /password|locked|protected|cannot open/i"
+  },
+  {
+    "title": "javascript: links in a Word file survive in the HTML and Markdown export",
+    "severity": "Medium (security)",
+    "tests": ["WHT-09", "WMD-05"],
+    "where": "src/convert.ts:48",
+    "cause": "mammoth copies links as they are, and nothing filters them after it. The link runs code when clicked.",
+    "was": "AssertionError: expected [ 'javascript:' ] to not include 'javascript:'"
+  },
+  {
+    "title": "Merge fails on images with the wrong extension, such as a WebP saved as .jpg",
+    "severity": "Medium",
+    "tests": ["MRG-21", "MRG-22", "MRG-50"],
+    "where": "src/pdfkit.ts:33",
+    "cause": "merge picks the decoder from the file type, which comes from the extension, not from the content.",
+    "was": "Error: The input is not a PNG file!"
+  },
+  {
+    "title": "Merge treats a PDF with another extension as an image and fails",
+    "severity": "Medium",
+    "tests": ["MRG-49", "MRG-34"],
+    "where": "src/pdfkit.ts:27",
+    "cause": "The file list detects a PDF by content, but merge checks only the type and the name.",
+    "was": "The source image cannot be decoded."
+  },
+  {
+    "title": "The ready screen never appears when the list also has a view only text file",
+    "severity": "Medium",
+    "tests": ["UI-15"],
+    "where": "src/Home.svelte:104",
+    "cause": "finished waits until every row is done, and a view only row never is.",
+    "was": "AssertionError: expected 'locadocs  \\nConvert & view anything ♡…' to contain 'Your file is ready ♡'"
+  },
+  {
+    "title": "The ready screen lists files from rows that were removed",
+    "severity": "Low",
+    "tests": ["UI-16"],
+    "where": "src/Home.svelte:168",
+    "cause": "The × button removes the row but not its results.",
+    "was": "AssertionError: expected [ 'old-p1.pdf', 'new.html' ] to deeply equal [ 'new.html' ]"
+  },
+  {
+    "title": "A file named a.constructor or a.__proto__ is accepted as a known type",
+    "severity": "Low",
+    "tests": ["KND-40", "UI-04"],
+    "where": "src/kind.ts:36",
+    "cause": "The lookup in byExt also finds members that every object inherits.",
+    "was": "AssertionError: expected [Function Object] to be null"
+  },
+  {
+    "title": "A file named only .md is exported as .html, with no name",
+    "severity": "Low",
+    "tests": ["FIL-07"],
+    "where": "src/files.ts:10",
+    "cause": "rename takes a leading dot for the start of an extension.",
+    "was": "AssertionError: expected '.html' to be '.md.html'"
+  },
+  {
+    "title": "Closing an image before it finished loading throws an error in the background",
+    "severity": "Low",
+    "tests": ["VIW-45"],
+    "where": "src/viewers/Image.svelte:52",
+    "cause": "The load event still fires after close, when img is already null. The user sees nothing, but the error is uncaught.",
+    "was": "AssertionError: expected [ Array(1) ] to deeply equal []"
+  }
+]

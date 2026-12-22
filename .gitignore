@@ -29,3 +29,9 @@ src/lo.manifest.json
 
 # telemetry worker local state
 .wrangler
+
+# test and mutation run output
+tests/.results
+.stryker-tmp
+.vitest
+.~lock.*

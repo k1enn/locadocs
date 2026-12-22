@@ -7,3 +7,6 @@ research_notes
 .claude
 telemetry/drizzle
 telemetry/worker-configuration.d.ts
+tests/.results
+.stryker-tmp
+.vitest

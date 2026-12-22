@@ -1,0 +1,29 @@
+{
+  "_comment": "imagekit.ts skips the \"new Worker(...)\" line: Vite must see that URL as plain text, and mutating it breaks every AVIF test.",
+  "testRunner": "vitest",
+  "plugins": ["@stryker-mutator/vitest-runner"],
+  "vitest": {
+    "configFile": "vitest.stryker.config.ts"
+  },
+  "mutate": [
+    "src/{kind,files,convert,pdfkit,pdfconvert,recent,telemetry}.ts",
+    "src/imagekit.ts:1-12",
+    "src/imagekit.ts:14-51",
+    "src/viewers/{csv,docx,image,index,md,pptx,table,text,xlsx}.ts",
+    "telemetry/index.ts"
+  ],
+  "ignorePatterns": ["/public/lo/engine", "/.claude", "/dist", "/reports", "/research_notes", "/.github"],
+  "coverageAnalysis": "perTest",
+  "reporters": ["json", "clear-text"],
+  "jsonReporter": {
+    "fileName": "tests/.results/mutation.json"
+  },
+  "clearTextReporter": {
+    "logTests": false,
+    "reportTests": false,
+    "reportMutants": false
+  },
+  "tempDirName": ".stryker-tmp",
+  "concurrency": 4,
+  "timeoutMS": 20000
+}
