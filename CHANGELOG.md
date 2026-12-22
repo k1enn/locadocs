@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/k1enn/locadocs/compare/v0.3.0...v0.3.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* 14 bugs in convert, merge and viewers ([#13](https://github.com/k1enn/locadocs/issues/13)) ([db8b3ba](https://github.com/k1enn/locadocs/commit/db8b3ba94e4cb066c551e7c0bbb7889c2e5a2be0))
+
 ## [0.3.0](https://github.com/k1enn/locadocs/compare/v0.2.0...v0.3.0) (2026-12-22)
 
 
