@@ -45,7 +45,18 @@ const exact = async (files: File[], tick: Tick) => {
   return out
 }
 const LO = 'Pixel exact, made by LibreOffice. It downloads once, then works offline.'
-const docxHtml = async (f: File) => (await (await import('mammoth')).default.convertToHtml({ arrayBuffer: await f.arrayBuffer() })).value
+const docxHtml = async (f: File) => {
+  const { value } = await (await import('mammoth')).default.convertToHtml({ arrayBuffer: await f.arrayBuffer() })
+  const { body } = new DOMParser().parseFromString(value, 'text/html')
+  // mammoth copies links as they are, and the exported page has no CSP to stop one that runs code
+  for (const a of body.querySelectorAll('a')) if (/^(javascript|vbscript|data):/.test(a.protocol)) a.removeAttribute('href')
+  return body.innerHTML
+}
+// Numbers land as numbers in Excel, not text cells. A leading zero means an id or a phone number, so it stays text; so does what a double cannot hold.
+const typed = (v: string) => {
+  if (/^(true|false|TRUE|FALSE)$/.test(v)) return v.toLowerCase() === 'true'
+  return /^\s*-?((0|[1-9]\d*)(\.\d*)?|\.\d+)(e[-+]?\d+)?\s*$/i.test(v) && Math.abs(+v) < 2 ** 53 ? +v : v || null
+}
 const json = (data: unknown, name: string) => new File([JSON.stringify(data, null, 2)], rename(name, '', 'json'), { type: 'application/json' })
 
 export const jobs: Job[] = [
@@ -159,8 +170,7 @@ export const jobs: Job[] = [
     to: 'XLSX',
     run: each(async (f) => {
       const [{ parse }, { default: write }] = await Promise.all([import('./viewers/csv'), import('write-excel-file/browser')])
-      // dynamicTyping so numbers land as numbers in Excel, not text cells
-      return new File([await write(await parse<unknown[]>(f, { dynamicTyping: true })).toBlob()], rename(f.name, '', 'xlsx'))
+      return new File([await write(await parse<unknown[]>(f, { transform: typed })).toBlob()], rename(f.name, '', 'xlsx'))
     }),
   },
   {
