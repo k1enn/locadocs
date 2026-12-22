@@ -2,6 +2,10 @@ name = "locadocs-t"
 main = "index.ts"
 compatibility_date = "2026-09-18"
 
+# Serves GET / from the edge without running the Worker or D1. POST is never cached.
+[cache]
+enabled = true
+
 [vars]
 # Exact origin of the site, the only one allowed to post.
 ORIGIN = "https://locadocs.k1en.workers.dev"

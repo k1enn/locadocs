@@ -9,3 +9,6 @@ export const ev = sqliteTable('ev', {
   ms: integer(), // run duration
   n: integer(), // run file count
 })
+
+// 1 row: all time convert runs, so GET / never scans ev. A trigger in drizzle/0001_total.sql keeps it (Drizzle has no trigger API).
+export const total = sqliteTable('total', { n: integer().notNull() })

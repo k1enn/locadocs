@@ -1,23 +1,20 @@
 // POST /: anonymous tool usage events into D1. Stores no IP, header or field beyond schema.ts.
 // GET /: total convert runs, for the site footer.
-import { isNotNull } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/d1'
-import { ev } from './schema'
+import { ev, total } from './schema'
 
 const ID = /^[a-z0-9-]{1,24}$/
 const DAY = 864e5 * 1024 // event ids are ms * 1024 + random
 const int = (v: unknown, lo: number, hi: number): v is number => Number.isSafeInteger(v) && (v as number) >= lo && (v as number) <= hi
 const keys = (e: object, n: number) => Object.keys(e).length === n
-// shortcut: per isolate cache, so each isolate counts at most once per 5 min (a full scan); keep a counter row if ev grows huge
-let runs = { at: 0, n: 0 }
 
 export default {
   async fetch(req, env) {
     const cors = { 'Access-Control-Allow-Origin': env.ORIGIN }
     const res = (status: number) => new Response(null, { status, headers: cors })
     if (req.method === 'GET') {
-      if (Date.now() - runs.at > 3e5) runs = { at: Date.now(), n: await drizzle(env.DB).$count(ev, isNotNull(ev.job)) }
-      return Response.json(runs.n, { headers: { ...cors, 'Cache-Control': 'public, max-age=300' } })
+      const [{ n }] = await drizzle(env.DB).select().from(total)
+      return Response.json(n, { headers: { ...cors, 'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400' } })
     }
     if (req.method !== 'POST') return res(405)
     // Stops other sites from making their visitors post here; curl can fake it, the rate limit covers that.
