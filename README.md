@@ -4,7 +4,7 @@
 
 **View and convert documents in your browser. Private by design: no upload, no server, no account.**
 
-[Live demo](https://locadocs.pages.dev) · [Report a bug](https://github.com/k1enn/locadocs/issues) · [Contributing](CONTRIBUTING.md)
+[Report a bug](https://github.com/k1enn/locadocs/issues) · [Contributing](CONTRIBUTING.md)
 
 [![Svelte 5](https://img.shields.io/badge/Svelte-5-FF3E00?logo=svelte&logoColor=white)](https://svelte.dev)
 [![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev)
