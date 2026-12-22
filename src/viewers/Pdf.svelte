@@ -31,6 +31,7 @@
   {#snippet error(e)}<p>PDF engine failed: {String(e)}</p>{/snippet}
   <DocumentGate>
     {#snippet fallback()}<p>Opening…</p>{/snippet}
+    {#snippet locked()}<p>This PDF is locked with a password, so it cannot be opened here.</p>{/snippet}
     {#snippet error(d)}<p>Cannot open PDF: {JSON.stringify(d)}</p>{/snippet}
     <div class="pdf">
       <PdfBar name={file.name} />

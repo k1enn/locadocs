@@ -11,9 +11,10 @@
   let { early, dragging, active, onview }: { early: File[]; dragging: boolean; active: boolean; onview: (f: File) => void } = $props()
 
   // `to` is a job id, not the job: $state would proxy the object and break <select> matching
-  type Row = { file: File; kind: Kind; to: string; state: 'ready' | 'busy' | 'done' | 'error'; err?: string }
+  type Row = { file: File; kind: Kind; to: string; state: 'ready' | 'busy' | 'done' | 'error'; err?: string; outs: File[] }
   let rows = $state<Row[]>([])
-  let outs = $state<File[]>([])
+  // kept on the row, so removing a row removes its results; a merge keeps its 1 file on the first row
+  const outs = $derived(rows.flatMap((r) => r.outs))
   let merge = $state(false)
   let busy = $state(false)
   let finished = $state(false)
@@ -62,7 +63,7 @@
       if (!k) return void bad.push(file.name)
       const to = choices(k)[0]
       to?.warm?.()
-      rows.push({ file, kind: k, to: to?.id ?? '', state: 'ready' })
+      rows.push({ file, kind: k, to: to?.id ?? '', state: 'ready', outs: [] })
     })
     finished = false
     status = bad.length ? `Skipped ${bad.join(', ')}: not a file locadocs knows.` : ''
@@ -86,7 +87,7 @@
         )
         ok = true
         save(out)
-        outs.push(...out)
+        b.rows[0].outs.push(...out)
         // an empty result means the user declined the engine download, so the row stays ready to retry
         for (const r of b.rows) r.state = out.length ? 'done' : 'ready'
       } catch (e) {
@@ -101,12 +102,12 @@
       const r = btn.getBoundingClientRect()
       confetti(r.left + r.width / 2, r.top, { n: 80, power: 10, up: 6 })
     }
-    finished = outs.length > 0 && rows.every((r) => r.state === 'done')
+    // a view only row has nothing to convert, so it never gets done
+    finished = outs.length > 0 && rows.every((r) => r.state === 'done' || !r.to)
   }
 
   const reset = () => {
     rows = []
-    outs = []
     merge = finished = false
     status = ''
   }

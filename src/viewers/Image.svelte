@@ -47,9 +47,10 @@
         src={url}
         alt={file.name}
         onload={() => {
+          if (!img) return // closed before the image finished loading
           const src = file.type.split('/')[1] as Format
           s.format = FORMATS.includes(src) ? src : 'png'
-          s.width = img!.naturalWidth
+          s.width = img.naturalWidth
           ready = true
         }}
       />
