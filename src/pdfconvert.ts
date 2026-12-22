@@ -132,6 +132,8 @@ export function cleanGlyphs(gs: Glyph[]): Glyph[] {
   return out.filter((g) => !gone.has(g))
 }
 
+const same = (a?: Box, b?: Box) => a?.x === b?.x && a?.y === b?.y && a?.width === b?.width && a?.height === b?.height
+
 async function readPage(doc: LocalDocumentHandle, p: PageLayout, styled: boolean): Promise<Page> {
   const page = doc.page(p.ref)
   const [layout, text, px] = await Promise.all([
@@ -145,6 +147,10 @@ async function readPage(doc: LocalDocumentHandle, p: PageLayout, styled: boolean
     if (isRotatedGeometryRun(r)) return
     r.glyphs.forEach((g, k) => {
       const t = text.text.slice(offset(text, r.start + k), offset(text, r.start + k + 1)).replace(/[\r\n]/g, '')
+      // A glyph that stands for many characters (ffi, an emoji) comes once per character, with the same boxes each time.
+      // Both boxes must match: TeX sets an accent and its letter in the same loose box.
+      const q = r.glyphs[k - 1]
+      if (q && !g.space && same(q.loose, g.loose) && same(q.tight, g.tight)) return void (glyphs.at(-1)!.text += t)
       glyphs.push({ text: t, loose: g.loose, tight: g.tight, size: r.rect.height, top: r.rect.y, space: !!g.space, run })
     })
   })
@@ -343,7 +349,11 @@ export async function toImages(file: File, tick: Tick = () => {}): Promise<File[
       return Promise.all(
         ls.map(async (p) =>
           done(
-            new Uint8Array(await (await (await doc.page(p.ref).render.image({ viewport: { kind: 'scale', scale: 2 }, format: 'png' })).blob()).arrayBuffer()),
+            new Uint8Array(
+              await (
+                await (await doc.page(p.ref).render.image({ viewport: { kind: 'scale', scale: 2 }, rotation: p.rotation, format: 'png' })).blob()
+              ).arrayBuffer(),
+            ),
           ),
         ),
       )
