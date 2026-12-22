@@ -21,11 +21,29 @@ jobs:
       - run: npm run format:check
       - run: npm run lint
       - run: npm run check
-      # The tests import the telemetry Worker and run the app in Chromium.
-      - run: npm ci --prefix telemetry
-      - run: npx playwright install --with-deps chromium
-      - run: npm test
       - run: npm run build
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .node-version, cache: npm }
+      - run: npm ci
+      # The Worker tests need drizzle-orm only, not wrangler.
+      - run: npm ci --prefix telemetry --omit=dev
+      # No --with-deps: the runner has the libraries already, apt would only add 20 s of fonts.
+      - run: npx playwright install chromium --only-shell
+      - run: npm test -- --coverage
+      # Also when coverage is under the floor in vitest.config.ts, that is when the table matters.
+      - if: ${{ !cancelled() && hashFiles('tests/.results/coverage/coverage.txt') != '' }}
+        run: |
+          {
+            echo '## Coverage'
+            echo '```'
+            cat tests/.results/coverage/coverage.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
   telemetry:
     runs-on: ubuntu-latest

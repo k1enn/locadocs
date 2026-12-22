@@ -26,7 +26,7 @@ npm run dev
 Before you open a pull request, run what CI runs:
 
 ```sh
-npm run format:check && npm run lint && npm run check && npm test && npm run build
+npm run format:check && npm run lint && npm run check && npm test -- --coverage && npm run build
 ```
 
 If you changed `telemetry/`, also run `npm run check` in that folder.
@@ -54,14 +54,15 @@ To add a convert tool, add 1 entry to `jobs`. To add a file type, add it to `src
 
 ## Tests
 
-| Command                         | What it does                                                    |
-| ------------------------------- | --------------------------------------------------------------- |
-| `npm test`                      | All tests                                                       |
-| `npx vitest run --project unit` | Unit tests only, in Node                                        |
-| `npx vitest run -t MRG-26`      | 1 test by ID                                                    |
-| `npm run test:json`             | All tests, and saves the result to `tests/.results/vitest.json` |
-| `npm run test:mutation`         | Stryker mutation run, saves `tests/.results/mutation.json`      |
-| `npm run test:report`           | Builds `tests/test-cases.xlsx` from both results. Needs `uv`    |
+| Command                         | What it does                                                          |
+| ------------------------------- | --------------------------------------------------------------------- |
+| `npm test`                      | All tests                                                             |
+| `npm test -- --coverage`        | All tests with coverage, as CI runs them. Floor in `vitest.config.ts` |
+| `npx vitest run --project unit` | Unit tests only, in Node                                              |
+| `npx vitest run -t MRG-26`      | 1 test by ID                                                          |
+| `npm run test:json`             | All tests, and saves the result to `tests/.results/vitest.json`       |
+| `npm run test:mutation`         | Stryker mutation run, saves `tests/.results/mutation.json`            |
+| `npm run test:report`           | Builds `tests/test-cases.xlsx` from both results. Needs `uv`          |
 
 ### Layout
 
