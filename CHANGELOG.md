@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.0](https://github.com/k1enn/locadocs/compare/v0.2.0...v0.3.0) (2026-12-22)
+
+
+### Features
+
+* **security:** add baseline response headers ([#9](https://github.com/k1enn/locadocs/issues/9)) ([b0fb50e](https://github.com/k1enn/locadocs/commit/b0fb50eb17876257099fdd8cc4db59ef8260754d))
+
+
+### Performance Improvements
+
+* **telemetry:** cut D1 rows read by 99%, show run count sooner ([#10](https://github.com/k1enn/locadocs/issues/10)) ([dc1ee80](https://github.com/k1enn/locadocs/commit/dc1ee800e5d52ff0ead26c86d8364685132915fc))
+
 ## [0.2.0](https://github.com/k1enn/locadocs/compare/v0.1.0...v0.2.0) (2026-12-20)
 
 
