@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.2](https://github.com/locadocs/locadocs/compare/v0.3.1...v0.3.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* **a11y:** give the home page a main landmark ([#21](https://github.com/locadocs/locadocs/issues/21)) (@WonderOfTech) ([35a8b32](https://github.com/locadocs/locadocs/commit/35a8b32a1c00cd646c9fc3eb06be51dc259dda75))
+
 ## [0.3.1](https://github.com/k1enn/locadocs/compare/v0.3.0...v0.3.1) (2026-12-22)
 
 
