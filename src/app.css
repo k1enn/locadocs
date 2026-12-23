@@ -39,7 +39,7 @@ body {
   background-size: 32px 32px;
 }
 /* an open viewer scrolls inside its own sheet, so the page locks to the screen */
-body:has(main.sheet:not([hidden])) {
+body:has(main.sheet:not(.home):not([hidden])) {
   height: 100dvh;
 }
 
@@ -200,7 +200,7 @@ a {
   .fx {
     display: none;
   }
-  #app > main {
+  #app > main:not(.home) {
     height: auto;
     margin: 0;
     padding: 0;

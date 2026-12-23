@@ -31,7 +31,7 @@ const button = (name: RegExp | string) =>
     const n = (b.getAttribute('aria-label') ?? b.innerText).trim()
     return typeof name === 'string' ? n === name : name.test(n)
   })!
-const pick = (files: File[], input = el.querySelector<HTMLInputElement>('section input[type=file]')!) => {
+const pick = (files: File[], input = el.querySelector<HTMLInputElement>('.home input[type=file]')!) => {
   const d = new DataTransfer()
   files.forEach((f) => d.items.add(f))
   input.files = d.files
@@ -234,7 +234,7 @@ describe('App screens', () => {
       pick([md('a.md')])
       await see('Convert 1 file →')
       button('View').click()
-      await vi.waitFor(() => expect(el.querySelector('main h1')?.textContent).toBe('Hi'))
+      await vi.waitFor(() => expect(el.querySelector('main:not(.home) h1')?.textContent).toBe('Hi'))
       expect([location.hash, el.querySelector('header .name')!.textContent]).toEqual(['#view', 'a.md'])
       button('Close').click()
       await see('Convert 1 file →')
@@ -266,7 +266,7 @@ describe('App screens', () => {
       button('View').click()
       await see('Print / PDF')
       drop([fileOf('second file', 'b.txt')])
-      await vi.waitFor(() => expect(el.querySelector('main pre')?.textContent).toBe('second file'))
+      await vi.waitFor(() => expect(el.querySelector('main:not(.home) pre')?.textContent).toBe('second file'))
       button('Close').click()
       await see('Convert 1 file →')
       expect(rows()).toEqual(['a.md'])
@@ -289,6 +289,20 @@ describe('App screens', () => {
       await see(/Recent[\s\S]*a\.md/)
       button('Forget all').click()
       await vi.waitFor(() => expect(el.innerText).not.toContain('a.md'))
+    })
+    test('UI-29 | home screen, then a file open | exactly 1 visible main landmark in each state', async () => {
+      const visibleMains = () => [...el.querySelectorAll('main')].filter((m) => !m.hidden)
+      start()
+      await see('Drop files here')
+      expect(visibleMains().map((m) => m.classList.contains('home'))).toEqual([true])
+      pick([md('a.md')])
+      await see('Convert 1 file →')
+      button('View').click()
+      await vi.waitFor(() => expect(el.querySelector('main:not(.home) h1')?.textContent).toBe('Hi'))
+      expect(visibleMains().map((m) => m.classList.contains('home'))).toEqual([false])
+      button('Close').click()
+      await see('Convert 1 file →')
+      expect(visibleMains().map((m) => m.classList.contains('home'))).toEqual([true])
     })
   })
 

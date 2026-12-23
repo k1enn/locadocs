@@ -110,5 +110,13 @@
     "where": "src/viewers/Image.svelte:52",
     "cause": "The load event still fires after close, when img is already null. The user sees nothing, but the error is uncaught.",
     "was": "AssertionError: expected [ Array(1) ] to deeply equal []"
+  },
+  {
+    "title": "The home page has no main landmark, so screen reader users cannot jump to the content",
+    "severity": "Low",
+    "tests": ["UI-29"],
+    "where": "src/Home.svelte:123",
+    "cause": "The home screen is a section element, and the only main element is the file viewer, which is hidden until a file opens. The static shell in index.html has the same section.",
+    "was": "AssertionError: expected [] to deeply equal [ true ]"
   }
 ]

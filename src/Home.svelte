@@ -120,7 +120,7 @@
 />
 
 <!-- the empty state mirrors the static shell in index.html: keep both in step -->
-<section class="sheet home" hidden={!active}>
+<main class="sheet home" hidden={!active}>
   <div class="hero">
     <h1>Convert &amp; view anything ♡</h1>
     <p class="lede">PDF, Word, Excel, PowerPoint, images and more. Files never leave ur device.</p>
@@ -227,7 +227,7 @@
     {/if}
   {/if}
   <p class="status" role="status">{status}</p>
-</section>
+</main>
 
 <style>
   .box {
