@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.3](https://github.com/locadocs/locadocs/compare/v0.3.2...v0.3.3) (2026-12-25)
+
+
+### Bug Fixes
+
+* **deploy:** return 404 for missing assets ([#24](https://github.com/locadocs/locadocs/issues/24)) (@LuanPham-44266) ([8c087c7](https://github.com/locadocs/locadocs/commit/8c087c77793da2239168bf39e9e2b5d1710e2dcb))
+* **security:** add HSTS response header ([#25](https://github.com/locadocs/locadocs/issues/25)) (@LuanPham-44266) ([74694a5](https://github.com/locadocs/locadocs/commit/74694a5500bdcad7dc448e9913c5dd45854f72e5))
+
 ## [0.3.2](https://github.com/locadocs/locadocs/compare/v0.3.1...v0.3.2) (2026-12-23)
 
 
